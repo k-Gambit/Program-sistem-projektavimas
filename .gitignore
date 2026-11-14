@@ -1,0 +1,18 @@
+
+# Maven sugeneruoti failai
+target/
+**/target/
+
+# SQLite duomenu bazes
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# IntelliJ IDEA nustatymai
+.idea/
+*.iml
+
+# Operacines sistemos failai
+.DS_Store
+Thumbs.db
