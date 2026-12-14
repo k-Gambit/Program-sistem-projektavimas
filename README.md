@@ -129,7 +129,7 @@ Linux / macOS: `bash mvnw clean test`.
 ## Dokumentacija
 
 - `FitPlan_I_etapasv2.pdf` – pradinė architektūra ir kokybės atributo kriterijai.
-- `FitPlan_III_etapo_architektura.md` – galutinė SaaS architektūra ir palyginimas.
+- `FitPlan_III_etapo_architekturos_dokumentas.docx` – galutinė SaaS architektūra ir palyginimas.
 - `FitPlan/III_ETAPAS_PROJEKTAVIMAS.md` – moduliarumo demonstracija.
 - `FitPlan/quality/REZULTATAI.md` – pakartojamas bandymas ir faktinė būsena.
 
