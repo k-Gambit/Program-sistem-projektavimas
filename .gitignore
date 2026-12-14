@@ -16,3 +16,6 @@ target/
 # Operacines sistemos failai
 .DS_Store
 Thumbs.db
+
+# Vietine konfigūracija
+.env
