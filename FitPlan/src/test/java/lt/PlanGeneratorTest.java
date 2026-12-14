@@ -28,7 +28,7 @@ public class PlanGeneratorTest {
         assertEquals(3, plan.workouts().size());
 
         assertEquals(
-                List.of("U01", "U03", "U06", "U08", "U10", "U12"),
+                List.of("U01", "U03", "U05", "U08", "U10", "U12"),
                 ids(plan.workouts().get(0))
         );
 
@@ -38,7 +38,7 @@ public class PlanGeneratorTest {
         );
 
         assertEquals(
-                List.of("U06", "U08", "L06", "L08", "U03", "L01"),
+                List.of("U05", "U08", "L06", "L08", "U03", "L01"),
                 ids(plan.workouts().get(2))
         );
 
@@ -111,6 +111,24 @@ public class PlanGeneratorTest {
                 "Pasirinkite 1–5 skirtingas savaitės dienas",
                 exception.getMessage()
         );
+    }
+
+    @Test
+    void moduliarumoTestas() {
+        WorkoutTemplates templates = new WorkoutTemplates();
+        ExerciseCatalog catalog = new ExerciseCatalog();
+
+        String bendra = templates.getVariant("BENDRA", "VP");
+        assertEquals("J", bendra);
+        assertEquals("U05", catalog.findExercise("VP", bendra).getId());
+
+        String jega = templates.getVariant("JEGA", "VP");
+        assertEquals("J", jega);
+        assertEquals("U05", catalog.findExercise("VP", jega).getId());
+
+        String istverme = templates.getVariant("ISTVERME", "VP");
+        assertEquals("I", istverme);
+        assertEquals("U06", catalog.findExercise("VP", istverme).getId());
     }
 
     private List<String> ids(Workout workout) {

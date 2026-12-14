@@ -67,7 +67,7 @@ public class WorkoutTemplates {
                 return "I";
 
             case "BENDRA":
-                if (List.of("HP", "HR", "SQ", "HI").contains(group)) {
+                if (List.of("HP", "HR", "SQ", "HI", "VP").contains(group)) {
                     return "J";
                 }
                 return "I";
@@ -78,4 +78,13 @@ public class WorkoutTemplates {
                 );
         }
     }
+
+    // III etapas: pasirinktas klientas gali tureti savo BENDRA + VP taisykle.
+    public String getVariant(String goal, String group, ClientSettings clientSettings) {
+        if ("BENDRA".equals(goal) && "VP".equals(group)) {
+            return clientSettings.bendraVpJ() ? "J" : "I";
+        }
+        return getVariant(goal, group);
+    }
+
 }

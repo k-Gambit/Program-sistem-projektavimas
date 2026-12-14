@@ -15,6 +15,8 @@ public class Main {
                     new WorkoutTemplates()
             );
 
+    private static final ClientSettingsStore settingsStore = new ClientSettingsStore();
+
     private static final PlanRepository repository =
             new PlanRepository("fitplan.db");
 
@@ -58,6 +60,7 @@ public class Main {
             System.out.println("2 - Mano issaugoti planai");
             System.out.println("3 - Atidaryti plana pagal ID");
             System.out.println("4 - Pakeisti plano teksta pagal ID");
+            System.out.println("5 - Keisti BENDRA + VP pratimo varianta (J/I)");
             System.out.println("0 - Grizti i klientu pasirinkima");
 
             String choice = scanner.nextLine().trim();
@@ -68,6 +71,7 @@ public class Main {
                     case "2" -> showMyPlans(clientId);
                     case "3" -> openPlan(clientId);
                     case "4" -> updatePlan(clientId);
+                    case "5" -> changeClientSetting(clientId);
                     case "0" -> {
                         return;
                     }
@@ -126,7 +130,7 @@ public class Main {
                 goal, level, days, duration
         );
 
-        WorkoutPlan plan = generator.generate(request);
+        WorkoutPlan plan = generator.generate(request, settingsStore.get(clientId));
 
         String planText = formatPlan(plan);
 
@@ -138,6 +142,19 @@ public class Main {
         System.out.println("Planas issaugotas!");
         System.out.println("Plano ID: " + planId);
         System.out.println("Klientas: " + clientId);
+    }
+
+    private static void changeClientSetting(String clientId) {
+        ClientSettings before = settingsStore.get(clientId);
+        System.out.println("Dabartinis klientas " + clientId + ": BENDRA + VP = "
+                + (before.bendraVpJ() ? "J (U05)" : "I (U06)"));
+        System.out.println("Iveskite 1 - J (U05), 2 - I (U06):");
+        int choice = readNumber();
+        if (choice != 1 && choice != 2) {
+            throw new IllegalArgumentException("Pasirinkite 1 arba 2");
+        }
+        settingsStore.setBendraVpJ(clientId, choice == 1);
+        System.out.println("Pakeistas tik kliento " + clientId + " nustatymas.");
     }
 
     private static void showMyPlans(String clientId) {

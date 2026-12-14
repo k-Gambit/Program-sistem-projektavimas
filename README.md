@@ -1,151 +1,114 @@
-FitPlan – sporto treniruočių planuoklis
+# FitPlan – sporto treniruočių planuoklis
 
-Projekto aprašymas
+## Projekto aprašymas
 
-FitPlan – Java 17 konsolinė programa, kuri automatiškai generuoja savaitės treniruočių planus pagal naudotojo pasirinktus parametrus.
+FitPlan – Java 17 konsolinė programa, kuri pagal naudotojo pasirinktus parametrus automatiškai sudaro ir išsaugo savaitės treniruočių planus.
 
-Sistema leidžia pasirinkti:
+Naudotojas gali pasirinkti:
 
-Treniruočių tikslą: jėga, ištvermė arba bendra fizinė forma.
+- Treniruočių tikslą: jėga, ištvermė arba bendra fizinė forma.
+- Pasirengimo lygį: pradedantysis arba vidutinis.
+- Nuo 1 iki 5 treniruočių dienų per savaitę.
+- Treniruotės trukmę nuo 20 iki 60 minučių.
 
-Pasirengimo lygį: pradedantysis arba vidutinis.
+Sistema naudoja taisyklėmis pagrįstą algoritmą ir 24 pratimų katalogą.
 
-Nuo 1 iki 5 treniruočių dienų per savaitę.
+## Naudojamos technologijos
 
-Vienos treniruotės trukmę nuo 20 iki 60 minučių.
+- Java 17
+- Maven (Maven Wrapper)
+- JUnit 5
+- SQLite ir JDBC
 
-Sistema naudoja deterministines taisykles ir 24 pratimų katalogą. Vienoda įvestis ir tas pats katalogas visada duoda vienodą rezultatą.
+## Projekto struktūra
 
-Naudojamos technologijos
+Pagrindinis kodas: `FitPlan/src/main/java/lt/fitplan/`
 
-Java 17
+| Klasė | Paskirtis |
+|---|---|
+| `Main` | Konsolinė naudotojo sąsaja ir meniu |
+| `PlanGenerator` | Treniruočių plano generavimas |
+| `WorkoutTemplates` | Treniruočių šablonai ir pratimų variantų taisyklės |
+| `ExerciseCatalog` | 24 pratimų katalogas |
+| `ClientSettings` | Individualūs kliento treniruočių nustatymai |
+| `ClientSettingsStore` | A ir B klientų nustatymų saugojimas |
+| `PlanRepository` | Planų saugojimas SQLite duomenų bazėje |
+| `PlanRequest`, `Workout`, `WorkoutPlan`, `Exercise` | Duomenų modeliai |
 
-Maven 3.9.16 (per Maven Wrapper)
+Automatiniai testai: `FitPlan/src/test/java/lt/`
 
-JUnit 5
+## Programos paleidimas
 
-SQLite JDBC
+Reikalingas JDK 17 ir interneto ryšys pirmą kartą atsisiunčiant Maven priklausomybes.
 
-SQLite duomenų bazė
+Atidarykite terminalą projekto repozitorijos aplanke ir vykdykite:
 
-Projekto struktūra
-
-Pagrindinis programos kodas yra FitPlan/src/main/java/lt/fitplan/.
-
-Main.java – konsolinė naudotojo sąsaja.
-
-Exercise.java – pratimo duomenų modelis.
-
-ExerciseCatalog.java – 24 pratimų katalogas.
-
-WorkoutTemplates.java – savaitės ir judesių grupių šablonai.
-
-PlanGenerator.java – pagrindinė treniruočių generavimo logika.
-
-PlanRequest.java – įvesties duomenų modelis.
-
-Workout.java – vienos treniruotės modelis.
-
-WorkoutPlan.java – savaitės plano modelis.
-
-PlanRepository.java – planų saugojimas SQLite duomenų bazėje.
-
-Automatiniai testai yra FitPlan/src/test/java/lt/fitplan/.
-
-Reikalingi įrankiai
-
-Įdiegtas JDK 17 (naudojamas Oracle JDK).
-
-Interneto ryšys pirmą kartą atsisiunčiant Maven ir priklausomybes.
-
-IntelliJ IDEA (nebūtina – projektas veikia ir iš terminalo).
-
-Maven atskirai diegti nereikia, nes projekte yra Maven Wrapper.
-
-Programos paleidimas
-
-Atsisiųskite arba klonuokite projekto GitHub repozitoriją.
-
-Atidarykite terminalą pagrindiniame repozitorijos aplanke.
-
-Pereikite į programos aplanką:
-
+```powershell
 cd FitPlan
-
-Paleiskite programą Windows aplinkoje:
-
 .\mvnw.cmd exec:java
+```
 
-Programa sukurs SQLite duomenų bazę fitplan.db darbiniame aplanke, jeigu jos dar nėra.
+Programa automatiškai sukuria `fitplan.db` duomenų bazę, jeigu jos dar nėra.
 
-Papildomų API raktų ar prisijungimo duomenų nereikia.
+## Automatiniai testai
 
-Automatiniai testai
+Paleidimas iš `FitPlan` aplanko:
 
-Windows terminale, būdami FitPlan aplanke, vykdykite:
+```powershell
+.\mvnw.cmd clean test
+```
 
-.\mvnw.cmd test
+Įgyvendinti **8 JUnit 5 testai**:
 
-Įgyvendinti keturi JUnit 5 testai:
+- 3 treniruočių generatoriaus veikimo testai.
+- 1 moduliarumo regresinis testas.
+- 1 klientų planų izoliavimo testas.
+- 3 individualių klientų nustatymų testai.
 
-Įprastas trijų dienų treniruočių plano generavimas.
+Paskutinio vietinio testavimo rezultatas: **8 testai sėkmingi, 0 klaidų (`BUILD SUCCESS`)**.
 
-Ribinis penkių dienų treniruočių plano generavimas.
+## III etapo funkcionalumas
 
-Netinkamos įvesties apdorojimas.
+Įgyvendinti individualūs klientų A ir B treniruočių nustatymai.
 
-Dviejų klientų duomenų izoliavimas.
+Kiekvienas klientas per konsolinio meniu 5 punktą gali pakeisti BENDRA tikslo VP (vertikalaus spaudimo) grupės pratimo variantą:
 
-Visi keturi testai turi būti sėkmingi.
+- **J** – U05 („Dumbbell Shoulder Press“).
+- **I** – U06 („Resistance Band Shoulder Press“).
 
-Pavyzdiniai įvesties duomenys
+Klientų nustatymai veikia nepriklausomai. Abiem klientams naudojamas tas pats `PlanGenerator`, tačiau skirtingi nustatymai gali lemti skirtingus pratimus.
 
-Tikslas: 3 – bendra fizinė forma.
+Nustatymai saugomi programos atmintyje ir iš naujo paleidus programą grąžinami į pradines reikšmes.
 
-Lygis: 1 – pradedantysis.
+## Klientų planų saugojimas
 
-Treniruočių dienos: 1,3,5.
+Demonstracijai naudojami klientai A ir B.
 
-Trukmė: 60.
+Planai išsaugomi SQLite lentelėje `plans`, kurios laukai yra `plan_id`, `client_id` ir `plan_text`.
 
-Laukiamas rezultatas – trys treniruotės: UPPER_A, LOWER_A, FULL_B, kiekvienoje po šešis pratimus, 2 serijos po 8–12 pakartojimų.
+Skaitymo bei keitimo operacijose naudojamas `client_id`, todėl pasirinkus klientą B negalima pasiekti klientui A priskirto plano per programos numatytas operacijas.
 
-Klientų duomenų atskyrimas
+Klientų pasirinkimas yra demonstracinis – autentifikacija ir naudotojų rolės neįgyvendintos.
 
-Demonstracijai naudojami du iš anksto apibrėžti klientai: A ir B.
+## Demonstravimo pavyzdys
 
-Kiekvienas klientas gali generuoti ir išsaugoti planus, peržiūrėti savo planų sąrašą ir atidaryti planą pagal ID.
+1. Paleiskite programą ir pasirinkite klientą A.
+2. Generuokite planą: BENDRA, PRADEDANTYSIS, dienos 1, 3, 5, trukmė 60 min.
+3. Per meniu 5 punktą pakeiskite kliento A VP variantą iš J į I.
+4. Pakartotinai sugeneruokite planą ir patikrinkite, kad vietoj U05 parenkamas U06.
+5. Pasirinkite klientą B ir patikrinkite, kad jo nustatymas nepasikeitė.
+6. Paleiskite automatinius testus.
 
-Planai saugomi SQLite lentelėje plans, kurioje yra plan_id, client_id ir plan_text laukai.
+## Dokumentacija
 
-Duomenų atskyrimą užtikrina SQL užklausos su client_id. Klientas B negali perskaityti ar pakeisti klientui A priklausančio plano.
+- I etapo projektavimo dokumentas: `FitPlan_I_etapasv2.pdf`
+- III etapo architektūros dokumentas: `FitPlan_III_etapo_architekturos_dokumentas.docx`
+- III etapo projektavimo demonstracija: `FitPlan/III_ETAPAS_PROJEKTAVIMAS.md`
 
-Klientų pasirinkimas yra demonstracinis, be tikros naudotojų autentifikacijos.
+## Apribojimai
 
-Demonstravimo eiga
+FitPlan yra mokomasis prototipas. Programa neteikia individualių medicininių rekomendacijų ir neskaičiuoja tikslios treniruočių trukmės.
 
-Paleisti programą komanda .\mvnw.cmd exec:java.
+Treniruočių planai generuojami be AI. REST API, autentifikacija, naudotojų rolės ir Docker paleidimas neįgyvendinti.
 
-Pasirinkti klientą A.
-
-Sugeneruoti planą naudojant aukščiau pateiktą pavyzdinę įvestį.
-
-Peržiūrėti sugeneruotą planą ir užsirašyti jo ID.
-
-Pasirinkti klientą B.
-
-Pabandyti atidaryti kliento A planą pagal jo ID – turi būti parodyta „Nerasta.“
-
-Pabandyti pakeisti tą patį planą – operacija turi būti atmesta.
-
-Grįžti prie kliento A ir patikrinti, kad planas nepasikeitė.
-
-Pademonstruoti klaidingą įvestį, pavyzdžiui, 10 min. treniruotės trukmę.
-
-Paleisti automatinius testus komanda .\mvnw.cmd test.
-
-Apribojimai
-
-Programa yra mokomasis prototipas. Ji nevertina medicininių apribojimų, neoptimizuoja poilsio dienų ir neskaičiuoja tikslios treniruotės trukmės. AI treniruočių generavimui nenaudojamas.
-
-Duomenų bazė sukuriama lokaliai ir nėra įkeliama į GitHub repozitoriją.
+SQLite duomenų bazė kuriama lokaliai ir nėra skirta įkelti į GitHub repozitoriją.

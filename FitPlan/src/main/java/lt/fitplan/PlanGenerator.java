@@ -17,7 +17,16 @@ public class PlanGenerator {
         this.templates = templates;
     }
 
+    // Ankstesnis generavimas islieka tinkamas esamiems testams.
     public WorkoutPlan generate(PlanRequest request) {
+        return generate(request, new ClientSettings(true));
+    }
+
+    // III etapas: tas pats generatorius su konkretaus kliento nustatymais.
+    public WorkoutPlan generate(PlanRequest request, ClientSettings clientSettings) {
+        if (clientSettings == null) {
+            throw new IllegalArgumentException("Truksta kliento nustatymu");
+        }
         if (request == null
                 || request.days() == null
                 || request.days().isEmpty()
@@ -77,7 +86,7 @@ public class PlanGenerator {
 
             for (String group : groups) {
                 String variant = templates.getVariant(
-                        request.goal(), group
+                        request.goal(), group, clientSettings
                 );
 
                 Exercise exercise = catalog.findExercise(group, variant);
