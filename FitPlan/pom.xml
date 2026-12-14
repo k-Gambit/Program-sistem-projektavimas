@@ -5,6 +5,13 @@
 
     <modelVersion>4.0.0</modelVersion>
 
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.4.5</version>
+        <relativePath/>
+    </parent>
+
     <groupId>lt.fitplan</groupId>
     <artifactId>fitplan</artifactId>
     <version>1.0-SNAPSHOT</version>
@@ -15,14 +22,19 @@
     </properties>
 
     <dependencies>
-        <!-- Automatiniai testai -->
         <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <version>5.13.4</version>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-
         <!-- SQLite duomenų bazė -->
         <dependency>
             <groupId>org.xerial</groupId>
@@ -33,6 +45,13 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>lt.fitplan.saas.SaasApplication</mainClass>
+                </configuration>
+            </plugin>
             <!-- Java 17 kompiliavimas -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

@@ -1,0 +1,971 @@
+{
+  "info": {
+    "name": "FitPlan SaaS – III etapas",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Demonstraciniai klientai A/B. Vykdyti iš eilės. Pirmos nustatymų užklausos atkuria A=J, B=I."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "planId",
+      "value": "0"
+    },
+    {
+      "key": "adminA_password",
+      "value": "AdminA123!"
+    },
+    {
+      "key": "userA_password",
+      "value": "UserA123!"
+    },
+    {
+      "key": "adminB_password",
+      "value": "AdminB123!"
+    },
+    {
+      "key": "userB_password",
+      "value": "UserB123!"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Ping",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/ping",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Nėra prisijungimo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/me",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 A admin – pradinis J",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/settings",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "adminA",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminA_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bendraVpJ\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"VP nustatymas\", function () { pm.expect(pm.response.json().bendraVpJ).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 B admin – pradinis I",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/settings",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "adminB",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminB_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bendraVpJ\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"VP nustatymas\", function () { pm.expect(pm.response.json().bendraVpJ).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Prisijungęs userA",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/me",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "userA",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userA_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"A USER\", function () { pm.expect(pm.response.json().clientId).to.eql(\"A\"); pm.expect(pm.response.json().role).to.eql(\"USER\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 A sukuria planą U05",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/plans",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "userA",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userA_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"goal\": \"BENDRA\",\n  \"level\": \"PRADEDANTYSIS\",\n  \"days\": [\n    1,\n    3,\n    5\n  ],\n  \"duration\": 60\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"VP = U05\", function () { pm.expect(pm.response.json().plan.workouts[0].exercises[2].id).to.eql(\"U05\"); });",
+              "pm.collectionVariables.set(\"planId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 B sukuria planą U06",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/plans",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "userB",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userB_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"goal\": \"BENDRA\",\n  \"level\": \"PRADEDANTYSIS\",\n  \"days\": [\n    1,\n    3,\n    5\n  ],\n  \"duration\": 60\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"VP = U06\", function () { pm.expect(pm.response.json().plan.workouts[0].exercises[2].id).to.eql(\"U06\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 B negali perskaityti A plano",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/plans/{{planId}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "adminB",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminB_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 B negali keisti A plano",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/plans/{{planId}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "adminB",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminB_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planText\": \"Netinkamas pakeitimas\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 B sąraše nėra A plano",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/plans",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "userB",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userB_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Izoliacija\", function () { pm.expect(pm.response.json().some(p => String(p.id) === String(pm.collectionVariables.get(\"planId\")))).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 A vis dar mato savo planą",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/plans/{{planId}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "userA",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userA_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Neperrašyta\", function () { pm.expect(pm.response.json().planText).to.include(\"U05\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 A gali atnaujinti savo planą",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/plans/{{planId}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "userA",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userA_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planText\": \"Atnaujintas planas\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 UserA negali keisti nustatymo",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/settings",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "userA",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userA_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bendraVpJ\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 A nustato I",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/settings",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "adminA",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminA_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bendraVpJ\": false\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"VP nustatymas\", function () { pm.expect(pm.response.json().bendraVpJ).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 A naujas planas U06",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/plans",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "userA",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userA_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"goal\": \"BENDRA\",\n  \"level\": \"PRADEDANTYSIS\",\n  \"days\": [\n    1,\n    3,\n    5\n  ],\n  \"duration\": 60\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"VP = U06\", function () { pm.expect(pm.response.json().plan.workouts[0].exercises[2].id).to.eql(\"U06\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 B liko U06",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/plans",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "userB",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userB_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"goal\": \"BENDRA\",\n  \"level\": \"PRADEDANTYSIS\",\n  \"days\": [\n    1,\n    3,\n    5\n  ],\n  \"duration\": 60\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"VP = U06\", function () { pm.expect(pm.response.json().plan.workouts[0].exercises[2].id).to.eql(\"U06\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 B nustato J",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/settings",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "adminB",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{adminB_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bendraVpJ\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"VP nustatymas\", function () { pm.expect(pm.response.json().bendraVpJ).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 A liko U06",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/plans",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "userA",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userA_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"goal\": \"BENDRA\",\n  \"level\": \"PRADEDANTYSIS\",\n  \"days\": [\n    1,\n    3,\n    5\n  ],\n  \"duration\": 60\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"VP = U06\", function () { pm.expect(pm.response.json().plan.workouts[0].exercises[2].id).to.eql(\"U06\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 B naujas planas U05",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/plans",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "userB",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userB_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"goal\": \"BENDRA\",\n  \"level\": \"PRADEDANTYSIS\",\n  \"days\": [\n    1,\n    3,\n    5\n  ],\n  \"duration\": 60\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"VP = U05\", function () { pm.expect(pm.response.json().plan.workouts[0].exercises[2].id).to.eql(\"U05\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Negalima apsimesti kitu klientu",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/plans",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "userA",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userA_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"goal\": \"BENDRA\",\n  \"level\": \"PRADEDANTYSIS\",\n  \"days\": [\n    1,\n    3,\n    5\n  ],\n  \"duration\": 60,\n  \"clientId\": \"B\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Netinkama įvestis",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/plans",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "userA",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{userA_password}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"goal\": \"BENDRA\",\n  \"level\": \"PRADEDANTYSIS\",\n  \"days\": [],\n  \"duration\": 60\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Vėl be prisijungimo – nėra sesijos",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/me",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

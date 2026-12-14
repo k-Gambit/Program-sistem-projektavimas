@@ -1,25 +1,16 @@
-# III etapas – Projektavimas galutinėje sistemoje (be SaaS)
+# III etapas – moduliarumas ir SaaS
 
-## Sprendimas
-Klientai A ir B turi atskirus **BENDRA + VP** varianto nustatymus. Pradžioje A = J (U05), B = I (U06). Per konsolinį kliento meniu, punktą **5**, galima pakeisti tik pasirinkto kliento nustatymą. Nustatymai **neisaugomi duomenu bazeje**: po programos paleidimo is naujo atstatomi pradiniai A/B nustatymai.
+## Keitimo vieta
+`WorkoutTemplates.getVariant(goal, group, clientSettings)`: jeigu tikslas BENDRA ir grupė VP, rezultatas priklauso nuo boolean bendraVpJ (true → J → U05, false → I → U06). Kitiems atvejams kviečiamas senas metodas. 
 
-## Pagrindinis modulis ir projektavimo pasirinkimas
-Pagrindinis modulis `PlanGenerator.generate(request, clientSettings)`. Kliento nustatymas saugomas `ClientSettingsStore`, taisykle pritaikoma `WorkoutTemplates.getVariant(goal, group, clientSettings)`. `ExerciseCatalog` randa konkretu pratima. Naudojamas **atsakomybiu atskyrimas**: vieno kliento taisykles galima keisti neperrasant generatoriaus ir nekeiciant kito kliento rezultato.
+CLI naudoja `ClientSettingsStore` atmintyje, SaaS – `SqliteClientSettingsStore` DB. Abu perduoda tokį pat `ClientSettings` modeliu pagrįstam `PlanGenerator`.
 
-## Kaip pademonstruoti
-1. Paleisti programa: Windows ` .\mvnw.cmd exec:java ` aplanke `FitPlan`.
-2. Pasirinkti klienta A, generuoti plana su BENDRA, PRADEDANTYSIS, dienomis `1,3,5`, trukme `60`. Pirmos dienos VP pratimas `U05`.
-3. Pasirinkti klienta B, su tais paciais parametrais: VP pratimas `U06`.
-4. Kliento A meniu pasirinkti `5` ir `2` (I / U06); sugeneruoti vel: A gauna `U06`.
-5. Kliento B rezultatas nepasikeicia: `U06`. Pakeisti A atgal i `1` – A gauna `U05`, B vis dar `U06`.
-6. Paleisti testus ` .\mvnw.cmd clean test ` ir parodyti `ClientSettingsTest` bei `PlanGeneratorTest`.
+## Demonstracija
+Paleidimas ir Postman kolekcija aprašyti šakniniame README. Generuoti abiejų klientų planus su BENDRA/PRADEDANTYSIS/[1,3,5]/60. A pradžioje U05, B U06. AdminA nustato false, A gauna U06, B lieka U06. Paprastam userA toks nustatymo pakeitimas draudžiamas. Kiti tikslai ir ankstesni išsaugoti planai nekeičiami.
 
-## Keitimo vieta ir testas
-- Keitimo vieta: `ClientSettingsStore.setBendraVpJ(clientId, useJ)`.
-- Pagrindine logika: `WorkoutTemplates.getVariant(..., clientSettings)`; generatoriaus kilpos nekeiciamos.
-- Testo ivestis: klientai A ir B, BENDRA, PRADEDANTYSIS, dienos 1/3/5, 60 min.
-- Laukiamas rezultatas: A=U05, B=U06; keiciant tik A, B visada lieka U06.
-- Testai: `ClientSettingsTest.duKlientaiNaudojaSkirtingusNustatymus`, `pakeitusTikAKlientaBNesikeicia`, `kitiTikslaiNepriklausoNuoKlientoNustatymo`.
-
-## Ribojimai
-Tai **ne SaaS**: nera REST API, autentifikacijos, roliu ar Docker. Klientu pasirinkimas yra demonstracinis, todel jis nera saugus prisijungimas.
+## Patikra
+- `ClientSettingsTest`: skirtingi A/B nustatymai, vienos organizacijos pakeitimo poveikis, JEGA/ISTVERME nepriklausomumas.
+- `PlanGeneratorTest`: senieji pagrindinio modulio ir moduliarumo testai.
+- `PlanRepositoryTest`: klientų duomenų atskyrimas.
+- `SaasApiTest`: HTTP Basic, rolės, SQL izoliacija, nustatymų išlikimas, įvesties validacija.
+- Bandymo rezultatai: quality/REZULTATAI.md.

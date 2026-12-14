@@ -15,7 +15,14 @@ public class PlanRepository {
     }
 
     private Connection connect() throws SQLException {
-        return DriverManager.getConnection(databaseUrl);
+        Connection connection = DriverManager.getConnection(databaseUrl);
+        try (Statement statement = connection.createStatement()) {
+            statement.execute("PRAGMA busy_timeout = 5000");
+            return connection;
+        } catch (SQLException e) {
+            connection.close();
+            throw e;
+        }
     }
 
     private void createTable() {
