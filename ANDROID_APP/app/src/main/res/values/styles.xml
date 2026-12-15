@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.FitPlan" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#21694E</item>
+        <item name="android:windowBackground">#F1F5F1</item>
+        <item name="android:statusBarColor">#F1F5F1</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>
